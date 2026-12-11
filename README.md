@@ -14,7 +14,7 @@ The code is written in **R** (tested on R version 4.6). The following R packages
 
 ### Non-standard Hardware
 
-- No non-standard hardware is required. However, because this project involves single-cell data processing and visualization, a computer with **at least 16GB of RAM** is highly recommended.
+- No non-standard hardware is required. However, because this project involves bioinformatics data visualization, a computer with at least 8GB or 16GB of RAM is highly recommended.
 
 ## 2. Installation Guide
 
