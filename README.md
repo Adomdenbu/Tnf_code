@@ -55,7 +55,7 @@ Installing all dependencies on a "normal" desktop computer with a stable interne
 
 ### Expected Output
 
-Running the demo code will generate various bioinformatics plots (e.g., UMAP/tSNE, dot plots, cluster trees) and output data tables in the working directory.
+Running the demo code will generate various bioinformatics plots (e.g., dot plots, volcano plots, bar plots) and output data tables in the working directory.
 
 ### Expected Run Time
 
@@ -65,4 +65,4 @@ Running the complete demo script on a "normal" desktop computer takes approximat
 
 ### How to run the software on your data
 
-To apply this code to your own data: 1. Replace the data files in the `object/` directory with your own processed Seurat objects or matrices. 2. Modify the input file paths and variable names in `R code for visualization.Rmd` to match your dataset. 3. Run the code chunks as needed.
+To apply this code to your own data: 1. Replace the data files in the `object/` directory with your own matrices. 2. Modify the input file paths and variable names in `R code for visualization.Rmd` to match your dataset. 3. Run the code chunks as needed.
