@@ -4,6 +4,19 @@ suppressPackageStartupMessages({
 	library(tidyverse)
 	library(qs)
 	library(ggplot2)
+	library(clusterProfiler)
+	library(ggrepel)  
+	library(clustree)
+	library(cowplot)
+	library(dplyr)
+	library(data.table)
+	library(export)
+	library(patchwork)
+	library(dplyr)
+	library(ggunchull)
+	library(tidydr)
+	library(ggsci)
+	library(Cairo)
 	})
 set.seed(5211314)
 ```
@@ -489,88 +502,4 @@ pl=ggplot(matrix_result,aes(x = 1, y = Count, fill = names))+
   xlim(0.5, 1.5)
 
 }
-```
-
-#Running GSVA with Custom Gene Sets
-
-```{r eval=FALSE, include=FALSE}
-
-load(file = 'object/sgNTC/combined_seurat_filtered.Rdata')
-
-geneset <- read.gmt(gmtfile="input/gmt/Stemlike_EffectTD_differentiation_signature.gmt")
-head(geneset)
-
-if(T){
-# 按 term 列分组并收集基因
-geneset_list <- geneset %>%
-  group_by(term) %>%
-  summarise(genes = list(gene), .groups = 'drop') %>%
-  pull(genes) %>%
-  set_names(unique(geneset$term))
-
-
-gene.expr <-  as.matrix(cells.cut[["RNA"]]$scale.data)
-dim(gene.expr)
-gsva.result <- GSVA::gsva(gene.expr, 
-						  gset.idx.list=geneset_list,
-						  kcdf='Gaussian')
-
-gsva_long <- reshape2::melt(gsva.result)%>%
-	dplyr::rename(pathway_name="Var1",
-		   cell_id="Var2",
-		   pathway_score="value")
-scMetadata=cells.cut@meta.data%>%
-	rownames_to_column(var = "cell_id")
-
-gsva_long_meta=merge(gsva_long,scMetadata,
-				by.x ="cell_id", by.y = "cell_id", all = TRUE)
-
-names(gsva_long_meta);min(gsva_long_meta$pathway_score);max(gsva_long_meta$pathway_score)
-
-wilcox_test_result_list=list()
-for(i in levels(gsva_long_meta$pathway_name)){
-gsva_long_meta01=gsva_long_meta%>%
-	dplyr::filter(pathway_name%in% i)
-
-# 执行两两比较的 Wilcoxon 秩和检验
-wilcox_test_result <- pairwise.wilcox.test(gsva_long_meta01$pathway_score,
-										   gsva_long_meta01$assign_cluster, 
-										   p.adjust.method = "bonferroni")
-wilcox_test_result_list[[i]]=wilcox_test_result
-
-p1 <- 
-    ggplot(data = gsva_long_meta01, 
-           aes(x = assign_cluster, y = pathway_score, fill = assign_cluster)) +
-    geom_flat_violin(position = position_nudge(x = 0.2, y = 0), alpha = 0.8) +
-    geom_point(aes(y = pathway_score, color = assign_cluster), 
-               position = position_jitter(width = 0.15), size = 1, alpha = 0.1) +
-    geom_boxplot(width = 0.2, outlier.shape = NA, alpha = 0.8) +
-    labs(y = NULL, x = NULL) +  #Normalized z-score
-    guides(fill = "none", color = "none") +
-    scale_y_continuous(limits = c(-0.6, 0.6)) +
-    scale_fill_manual(values = c("#ec5e6c","#6694cf","#cb7eb6","#f39139","#91c678","#f0e444")) +
-    scale_colour_manual(values = c("#ec5e6c","#6694cf","#cb7eb6","#f39139","#91c678","#f0e444")) +
-    coord_flip() +	
-	labs(title=paste0(i,"\n"))+
-	theme_classic()+
-	theme(axis.text.x = element_text(size = 14, color = "black", family = "sans"),
-  	  axis.text.y = element_text(size = 14, color = "black", family = "sans"),
-		  axis.title = element_text(size = 16),
-		  plot.title = element_text(hjust = 0.5, size = 16))
-}
-
-save(gsva.result,
-	 geneset_list,
-	 scMetadata,
-	 wilcox_test_result_list,
-	 gsva_long_meta,
-	 file = 'object/sgNTC/0020_Stemlike_EffectTD_differentiation_signature_gsva_result.Rdata')
-}
-
-
-qsavem(matrix_result,
-	  file="object/sgNTC/0020_Stemlike_EffectTD_differentiation_signature_gsva_result.qs")
-
-
-load(file = "J:\\00.keti\\000_FGT\\000_scRNAseq\\20240923_LCMV_sgNTC_vs_sgVps29/object/sgNTC/0017_tfh_DRG_related_ligand_receptor.Rdata")
 ```
